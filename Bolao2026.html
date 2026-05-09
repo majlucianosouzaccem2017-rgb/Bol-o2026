@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏆 Bolão Amigos do Mestre - Copa 2026</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--verde:#009c3b;--amarelo:#ffdf00;--azul:#002776;--cinza:#f4f4f4;--sombra:rgba(0,0,0,0.15)}
+body{font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(135deg,#002776 0%,#009c3b 60%,#002776 100%);min-height:100vh;color:#222}
+#telaLogin{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px}
+.loginBox{background:#fff;border-radius:22px;padding:36px 28px;max-width:480px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.35);border-top:7px solid var(--amarelo)}
+.loginBox .ico{font-size:62px;margin-bottom:6px;display:block}
+.loginBox h1{color:var(--azul);font-size:1.5rem;font-weight:900;margin-bottom:3px}
+.loginBox .sub{color:var(--verde);font-weight:700;font-size:.95rem;margin-bottom:6px}
+.loginBox p{color:#777;font-size:.8rem;margin-bottom:20px}
+.playersGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.playerBtn{display:flex;align-items:center;gap:10px;padding:13px 14px;border:2px solid #e0e0e0;border-radius:13px;background:var(--cinza);cursor:pointer;font-size:.9rem;font-weight:700;color:var(--azul);transition:all .25s}
+.playerBtn:hover{border-color:var(--verde);background:#e8f5e9;transform:translateY(-2px);box-shadow:0 5px 15px rgba(0,156,59,.25)}
+.avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;flex-shrink:0}
+#appMain{display:none}
+.header{background:linear-gradient(90deg,#002776,#003d99,#009c3b);padding:13px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:4px solid var(--amarelo);position:sticky;top:0;z-index:100;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.headerL h2{color:var(--amarelo);font-size:clamp(.9rem,3vw,1.1rem);font-weight:900}
+.headerL span{color:rgba(255,255,255,.8);font-size:.7rem}
+.headerR{display:flex;align-items:center;gap:8px}
+.ptsBadge{background:var(--amarelo);color:var(--azul);padding:5px 13px;border-radius:18px;font-weight:900;font-size:.82rem}
+.btnSair{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;padding:5px 11px;border-radius:14px;font-size:.72rem;cursor:pointer;font-weight:700}
+.abas{display:flex;background:var(--azul);overflow-x:auto;scrollbar-width:none;border-bottom:3px solid var(--amarelo)}
+.abas::-webkit-scrollbar{display:none}
+.aba{padding:11px 17px;background:none;border:none;border-bottom:3px solid transparent;color:rgba(255,255,255,.65);cursor:pointer;font-size:.78rem;font-weight:700;white-space:nowrap;margin-bottom:-3px;transition:all .25s}
+.aba:hover{color:#fff}
+.aba.on{color:var(--amarelo);border-bottom-color:var(--amarelo)}
+.pg{display:none;padding:18px 14px;max-width:860px;margin:0 auto}
+.pg.on{display:block}
+.card{background:#fff;border-radius:15px;padding:18px;margin-bottom:16px;box-shadow:0 5px 22px var(--sombra)}
+.cardTitle{color:var(--azul);font-size:1rem;font-weight:900;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.faseBtns{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.faseBtn{padding:7px 14px;border:2px solid #ddd;border-radius:18px;background:#fff;cursor:pointer;font-size:.75rem;font-weight:700;color:#666;transition:all .2s}
+.faseBtn:hover{border-color:var(--verde);color:var(--verde)}
+.faseBtn.on{background:var(--verde);border-color:var(--verde);color:#fff}
+.grupoTitle{background:linear-gradient(135deg,var(--verde),#007a2f);color:#fff;padding:9px 14px;border-radius:9px;font-weight:800;font-size:.82rem;margin:14px 0 8px}
+.jogoCard{background:#fff;border-radius:13px;padding:14px;margin-bottom:11px;box-shadow:0 3px 14px var(--sombra);border-left:4px solid #ddd;transition:border-color .2s}
+.jogoCard.aberto{border-left-color:var(--verde)}
+.jogoCard.salvo{border-left-color:#1565c0;background:#f0f8ff}
+.jogoCard.fechado{border-left-color:#e53935}
+.jogoTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.72rem;color:#888}
+.badge{padding:3px 9px;border-radius:10px;font-size:.68rem;font-weight:700}
+.bAberto{background:#e8f5e9;color:var(--verde)}
+.bSalvo{background:#e3f2fd;color:#1565c0}
+.bFechado{background:#ffebee;color:#c62828}
+.jogoCentro{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.timeBloco{display:flex;flex-direction:column;align-items:center;flex:1;min-width:70px}
+.timeFlag{font-size:1.8rem}
+.timeNome{font-size:.68rem;font-weight:700;color:var(--azul);text-align:center;margin-top:3px;line-height:1.2}
+.placarBox{display:flex;flex-direction:column;align-items:center;gap:6px}
+.placarRow{display:flex;align-items:center;gap:7px}
+.placarRow input{width:46px;height:46px;text-align:center;font-size:1.3rem;font-weight:900;border:2px solid #ddd;border-radius:9px;outline:none;color:var(--azul);transition:border-color .25s}
+.placarRow input:focus{border-color:var(--verde)}
+.placarRow input:disabled{background:#f0f0f0;color:#bbb;cursor:not-allowed}
+.sep{font-size:1.2rem;font-weight:900;color:#bbb}
+.btnSalvarJogo{padding:7px 18px;background:linear-gradient(135deg,var(--verde),#007a2f);color:#fff;border:none;border-radius:18px;font-size:.78rem;font-weight:700;cursor:pointer;transition:all .2s}
+.btnSalvarJogo:hover{transform:scale(1.05)}
+.feedback{font-size:.73rem;font-weight:700;margin-top:3px;text-align:center}
+.resReal{text-align:center;font-size:.72rem;color:#888;margin-top:6px;padding-top:6px;border-top:1px dashed #eee}
+.adminBox{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed #f0d060}
+.adminBox label{font-size:.7rem;color:#aaa;font-weight:700}
+.adminBox input{width:38px;height:34px;text-align:center;font-size:.95rem;font-weight:700;border:2px solid var(--amarelo);border-radius:8px;outline:none}
+.btnAdmin{padding:5px 13px;background:var(--amarelo);color:var(--azul);border:none;border-radius:14px;font-size:.74rem;font-weight:900;cursor:pointer}
+.rkItem{display:flex;align-items:center;padding:11px 14px;border-radius:11px;margin-bottom:7px;background:var(--cinza);transition:transform .2s}
+.rkItem:hover{transform:translateX(4px)}
+.rkItem.p1{background:linear-gradient(135deg,#FFD700,#FFA500);color:#fff}
+.rkItem.p2{background:linear-gradient(135deg,#C0C0C0,#999);color:#fff}
+.rkItem.p3{background:linear-gradient(135deg,#CD7F32,#8B4513);color:#fff}
+.rkPos{width:32px;text-align:center;font-size:1.1rem;font-weight:900}
+.rkNome{flex:1;font-weight:700;font-size:.9rem;margin-left:6px}
+.rkDet{font-size:.68rem;opacity:.75;margin-left:4px}
+.rkPts{font-weight:900;font-size:1rem;color:var(--verde)}
+.p1 .rkPts,.p2 .rkPts,.p3 .rkPts{color:#fff}
+.statsGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.statBox{background:var(--cinza);border-radius:10px;padding:12px;text-align:center}
+.statNum{font-size:1.4rem;font-weight:900;color:var(--verde)}
+.statLabel{font-size:.68rem;color:#888;margin-top:2px}
+.campHero{background:linear-gradient(135deg,var(--azul),#003d99);border-radius:15px;padding:24px;color:#fff;text-align:center;margin-bottom:14px}
+.campHero h3{color:var(--amarelo);font-size:1.15rem;margin-bottom:6px}
+.campHero p{font-size:.82rem;opacity:.85;margin-bottom:14px}
+.timesGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:320px;overflow-y:auto;padding:4px}
+.timeBtn{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.2);color:#fff;padding:9px 4px;border-radius:10px;cursor:pointer;font-size:.7rem;font-weight:700;text-align:center;transition:all .2s}
+.timeBtn:hover{background:rgba(255,221,0,.25);border-color:var(--amarelo)}
+.timeBtn.sel{background:var(--amarelo);color:var(--azul);border-color:var(--amarelo)}
+.timeBtn .tf{font-size:1.4rem;display:block;margin-bottom:2px}
+.campMeu{margin-top:14px;background:rgba(255,255,255,.12);border-radius:11px;padding:11px;font-size:.83rem}
+.btnConfCamp{margin-top:14px;padding:10px 28px;background:var(--amarelo);color:var(--azul);border:none;border-radius:11px;font-size:.9rem;font-weight:900;cursor:pointer}
+.todosCampItem{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;margin-bottom:6px;background:var(--cinza)}
+.quizWrap{}
+.quizTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.78rem;color:#888}
+.quizPtsBadge{background:var(--amarelo);color:var(--azul);padding:4px 12px;border-radius:14px;font-weight:900;font-size:.82rem}
+.quizBar{width:100%;height:6px;background:#eee;border-radius:3px;margin-bottom:14px;overflow:hidden}
+.quizBarFill{height:100%;background:linear-gradient(90deg,var(--verde),var(--amarelo));border-radius:3px;transition:width .5s}
+.quizQ{font-size:.98rem;font-weight:700;color:var(--azul);margin-bottom:16px;line-height:1.45;text-align:center}
+.quizOpts{display:flex;flex-direction:column;gap:9px}
+.quizOpt{padding:12px 15px;border:2px solid #ddd;border-radius:11px;cursor:pointer;font-size:.87rem;font-weight:600;transition:all .2s;background:#fff;text-align:left}
+.quizOpt:hover{border-color:var(--azul);background:#e8eaf6}
+.quizOpt.certa{background:#e8f5e9;border-color:var(--verde);color:var(--verde)}
+.quizOpt.errada{background:#ffebee;border-color:#e53935;color:#e53935}
+.quizExp{background:linear-gradient(135deg,#002776,#003d99);color:#fff;padding:12px 14px;border-radius:10px;font-size:.8rem;margin-top:10px;display:none;line-height:1.4}
+.quizExp span{color:var(--amarelo);font-weight:700}
+.btnProx{margin-top:12px;padding:11px;background:linear-gradient(135deg,var(--verde),#007a2f);color:#fff;border:none;border-radius:11px;font-size:.9rem;font-weight:700;cursor:pointer;display:none;width:100%}
+.quizFim{text-align:center;padding:16px 0}
+.quizFim .nota{font-size:3.5rem;margin-bottom:8px}
+.quizFim h3{color:var(--azul);font-size:1.2rem;margin-bottom:5px}
+.quizFim p{color:#666;font-size:.85rem;margin-bottom:16px}
+.btnReiniciar{padding:11px 26px;background:linear-gradient(135deg,var(--azul),#003d99);color:var(--amarelo);border:none;border-radius:11px;font-size:.9rem;font-weight:700;cursor:pointer}
+.rkqItem{display:flex;align-items:center;padding:9px 13px;border-radius:10px;margin-bottom:6px;background:var(--cinza)}
+.regrItem{display:flex;gap:11px;padding:11px;border-radius:10px;margin-bottom:8px;background:var(--cinza)}
+.regrIcon{font-size:1.4rem;flex-shrink:0}
+.regrText h4{font-size:.88rem;font-weight:700;color:var(--azul)}
+.regrText p{font-size:.78rem;color:#555;margin-top:2px}
+.pontosGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.pontoBox{background:linear-gradient(135deg,var(--verde),#007a2f);color:#fff;border-radius:11px;padding:14px 8px;text-align:center}
+.pontoBox.az{background:linear-gradient(135deg,var(--azul),#003d99)}
+.pontoNum{font-size:1.8rem;font-weight:900}
+.pontoLabel{font-size:.68rem;opacity:.9;margin-top:2px}
+.desempate{background:#fff8e1;border-left:4px solid var(--amarelo);padding:11px 14px;border-radius:0 11px 11px 0;font-size:.78rem;color:#555;margin-top:10px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(120px);background:#333;color:#fff;padding:11px 22px;border-radius:22px;font-size:.87rem;font-weight:700;z-index:9999;transition:transform .4s;box-shadow:0 8px 24px rgba(0,0,0,.3);white-space:nowrap;pointer-events:none}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.s{background:var(--verde)}
+#toast.e{background:#e53935}
+#toast.i{background:var(--azul)}
+footer{text-align:center;padding:18px;color:rgba(255,255,255,.45);font-size:.72rem}
+@media(max-width:480px){
+  .playersGrid{grid-template-columns:1fr}
+  .timesGrid{grid-template-columns:repeat(3,1fr)}
+  .pontosGrid{grid-template-columns:1fr 1fr}
+  .pg{padding:10px 8px}
+  .statsGrid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="telaLogin">
+  <div class="loginBox">
+    <span class="ico">🏆</span>
+    <h1>Bolão Amigos do Mestre</h1>
+    <p class="sub">⚽ Copa do Mundo 2026 — Brasil, Rumo ao Hexa! 🇧🇷</p>
+    <p>Selecione seu nome para entrar no bolão</p>
+    <div class="playersGrid" id="playersGrid"></div>
+  </div>
+</div>
+
+<div id="appMain">
+  <div class="header">
+    <div class="headerL">
+      <h2>🏆 Bolão Amigos do Mestre</h2>
+      <span id="nomeHeader">Copa 2026</span>
+    </div>
+    <div class="headerR">
+      <div class="ptsBadge" id="ptsBadge">0 pts</div>
+      <button class="btnSair" onclick="logout()">Sair</button>
+    </div>
+  </div>
+  <div class="abas">
+    <button class="aba on"  onclick="aba('palpites',this)">⚽ Palpites</button>
+    <button class="aba"     onclick="aba('campeao',this)">🌟 Campeão</button>
+    <button class="aba"     onclick="aba('ranking',this)">📊 Ranking</button>
+    <button class="aba"     onclick="aba('quiz',this)">🧠 Quiz</button>
+    <button class="aba"     onclick="aba('regras',this)">📋 Regras</button>
+  </div>
+
+  <div id="pg-palpites" class="pg on">
+    <div class="card">
+      <div class="cardTitle">⚽ Registre seus Palpites</div>
+      <div class="faseBtns" id="faseBtns"></div>
+      <div id="jogosLista"></div>
+    </div>
+  </div>
+
+  <div id="pg-campeao" class="pg">
+    <div class="campHero">
+      <h3>🌟 Palpite do Campeão</h3>
+      <p>Acerte o campeão e ganhe <strong style="color:var(--amarelo)">+10 pontos bônus!</strong></p>
+      <div class="timesGrid" id="timesGrid"></div>
+      <div class="campMeu" id="campMeu">Você ainda não escolheu um campeão.</div>
+      <button class="btnConfCamp" onclick="salvarCampeao()">🏆 Confirmar Campeão</button>
+    </div>
+    <div class="card">
+      <div class="cardTitle">👥 Palpites de Todos — Campeão</div>
+      <div id="todosCampeao"></div>
+    </div>
+  </div>
+
+  <div id="pg-ranking" class="pg">
+    <div class="card">
+      <div class="cardTitle">📊 Classificação Geral</div>
+      <div id="listaRanking"></div>
+    </div>
+    <div class="card">
+      <div class="cardTitle">📈 Estatísticas</div>
+      <div class="statsGrid" id="statsBox"></div>
+    </div>
+  </div>
+
+  <div id="pg-quiz" class="pg">
+    <div class="card">
+      <div class="cardTitle">🧠 Quiz Histórico da Copa</div>
+      <div id="quizContainer"></div>
+    </div>
+    <div class="card">
+      <div class="cardTitle">🏆 Ranking do Quiz</div>
+      <div id="rankingQuiz"></div>
+    </div>
+  </div>
+
+  <div id="pg-regras" class="pg">
+    <div class="card">
+      <div class="cardTitle">📋 Regras do Bolão</div>
+      <div class="pontosGrid">
+        <div class="pontoBox"><div class="pontoNum">5</div><div class="pontoLabel">Placar Exato</div></div>
+        <div class="pontoBox"><div class="pontoNum">3</div><div class="pontoLabel">Vencedor/Empate</div></div>
+        <div class="pontoBox"><div class="pontoNum">0</div><div class="pontoLabel">Errou Tudo</div></div>
+        <div class="pontoBox az" style="grid-column:span 3"><div class="pontoNum">+10</div><div class="pontoLabel">🌟 Bônus: Acertar o Campeão</div></div>
+      </div>
+      <div class="regrItem"><div class="regrIcon">⏱️</div><div class="regrText"><h4>Prazo dos Palpites</h4><p>Bloqueio automático 5 minutos antes do jogo. Após isso, impossível alterar!</p></div></div>
+      <div class="regrItem"><div class="regrIcon">🚫</div><div class="regrText"><h4>Prorrogação e Pênaltis</h4><p>Valem apenas os 90 min + acréscimos. Prorrogação e pênaltis <strong>NÃO contam</strong>.</p></div></div>
+      <div class="regrItem"><div class="regrIcon">🆕</div><div class="regrText"><h4>Nova Fase: 16-avos de Final</h4><p>Copa 2026 com 48 seleções inclui os 16-avos antes das oitavas. Sem empate no mata-mata!</p></div></div>
+      <div class="regrItem"><div class="regrIcon">🔒</div><div class="regrText"><h4>Alteração de Palpites</h4><p>Após o início do jogo, nenhuma alteração é permitida.</p></div></div>
+      <div class="desempate"><strong>🔢 Desempate:</strong> 1º Mais placares exatos &nbsp;|&nbsp; 2º Mais vencedores &nbsp;|&nbsp; 3º Acertou o campeão</div>
+    </div>
+    <div class="card">
+      <div class="cardTitle">🌎 Estrutura Copa 2026</div>
+      <div class="regrItem"><div class="regrIcon">🟢</div><div class="regrText"><h4>Fase de Grupos</h4><p>12 grupos × 4 times = 48 seleções. Top 2 + 8 melhores 3ºs avançam (32 times).</p></div></div>
+      <div class="regrItem"><div class="regrIcon">🆕</div><div class="regrText"><h4>16-avos de Final</h4><p>32 times disputam em jogo único. Sem empate permitido.</p></div></div>
+      <div class="regrItem"><div class="regrIcon">⚔️</div><div class="regrText"><h4>Oitavas → Quartas → Semi → Final</h4><p>16 → 8 → 4 → 2 → 🏆 Campeão Mundial</p></div></div>
+    </div>
+  </div>
+
+  <footer>🏆 Bolão Amigos do Mestre © 2026 — Copa do Mundo EUA · México · Canadá</footer>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// JOGADORES
+// ═══════════════════════════════════════════════════
+const JOGADORES=[
+  {id:1, nome:"Luciano",    emoji:"⚽", cor:"#e53935"},
+  {id:2, nome:"Brunno",     emoji:"🌟", cor:"#8e24aa"},
+  {id:3, nome:"Juarez",     emoji:"🔥", cor:"#f4511e"},
+  {id:4, nome:"Juliano",    emoji:"⚡", cor:"#f6bf26"},
+  {id:5, nome:"Neto",       emoji:"🎯", cor:"#0b8043"},
+  {id:6, nome:"Paulo",      emoji:"💎", cor:"#039be5"},
+  {id:7, nome:"Toninho",    emoji:"🦁", cor:"#e67c73"},
+  {id:8, nome:"Alessandro", emoji:"🚀", cor:"#7986cb"},
+  {id:9, nome:"Flavinho",   emoji:"🎲", cor:"#33b679"},
+  {id:10,nome:"Gerinho",    emoji:"👑", cor:"#795548"},
+  {id:11,nome:"André",      emoji:"🎸", cor:"#00838f"},
+  {id:12,nome:"Tio Zé",     emoji:"🎩", cor:"#558b2f"}
+];
+
+// ═══════════════════════════════════════════════════
+// FASES
+// ═══════════════════════════════════════════════════
+const FASES={
+  grupos:"🌎 Grupos",
+  dezesseis:"🆕 16-avos",
+  oitavas:"⚔️ Oitavas",
+  quartas:"⚽ Quartas",
+  semi:"🥇 Semifinais",
+  final:"🏆 Final"
+};
+
+// ═══════════════════════════════════════════════════
+// JOGOS
+// ═══════════════════════════════════════════════════
+const JOGOS=[
+  {id:"G01",fase:"grupos",grupo:"Grupo A",t1:"🇺🇸 EUA",t2:"🇷🇸 Sérvia",data:"2026-06-12 18:00",emp:true},
+  {id:"G02",fase:"grupos",grupo:"Grupo A",t1:"🇺🇾 Uruguai",t2:"🇦🇿 Azerbaijão",data:"2026-06-12 21:00",emp:true},
+  {id:"G03",fase:"grupos",grupo:"Grupo A",t1:"🇺🇸 EUA",t2:"🇦🇿 Azerbaijão",data:"2026-06-17 18:00",emp:true},
+  {id:"G04",fase:"grupos",grupo:"Grupo A",t1:"🇷🇸 Sérvia",t2:"🇺🇾 Uruguai",data:"2026-06-17 21:00",emp:true},
+  {id:"G05",fase:"grupos",grupo:"Grupo A",t1:"🇺🇾 Uruguai",t2:"🇺🇸 EUA",data:"2026-06-21 21:00",emp:true},
+  {id:"G06",fase:"grupos",grupo:"Grupo A",t1:"🇦🇿 Azerbaijão",t2:"🇷🇸 Sérvia",data:"2026-06-21 21:00",emp:true},
+  {id:"G07",fase:"grupos",grupo:"Grupo B",t1:"🇲🇽 México",t2:"🇨🇲 Camarões",data:"2026-06-13 18:00",emp:true},
+  {id:"G08",fase:"grupos",grupo:"Grupo B",t1:"🇧🇪 Bélgica",t2:"🇸🇻 El Salvador",data:"2026-06-13 21:00",emp:true},
+  {id:"G09",fase:"grupos",grupo:"Grupo B",t1:"🇲🇽 México",t2:"🇧🇪 Bélgica",data:"2026-06-18 21:00",emp:true},
+  {id:"G10",fase:"grupos",grupo:"Grupo B",t1:"🇨🇲 Camarões",t2:"🇸🇻 El Salvador",data:"2026-06-22 18:00",emp:true},
+  {id:"G11",fase:"grupos",grupo:"🇧🇷 Grupo C — Brasil",t1:"🇧🇷 Brasil",t2:"🇩🇿 Argélia",data:"2026-06-14 18:00",emp:true},
+  {id:"G12",fase:"grupos",grupo:"🇧🇷 Grupo C — Brasil",t1:"🇵🇾 Paraguai",t2:"🇳🇬 Nigéria",data:"2026-06-14 21:00",emp:true},
+  {id:"G13",fase:"grupos",grupo:"🇧🇷 Grupo C — Brasil",t1:"🇧🇷 Brasil",t2:"🇵🇾 Paraguai",data:"2026-06-19 18:00",emp:true},
+  {id:"G14",fase:"grupos",grupo:"🇧🇷 Grupo C — Brasil",t1:"🇩🇿 Argélia",t2:"🇳🇬 Nigéria",data:"2026-06-19 21:00",emp:true},
+  {id:"G15",fase:"grupos",grupo:"🇧🇷 Grupo C — Brasil",t1:"🇧🇷 Brasil",t2:"🇳🇬 Nigéria",data:"2026-06-23 18:00",emp:true},
+  {id:"G16",fase:"grupos",grupo:"🇧🇷 Grupo C — Brasil",t1:"🇵🇾 Paraguai",t2:"🇩🇿 Argélia",data:"2026-06-23 21:00",emp:true},
+  {id:"G17",fase:"grupos",grupo:"Grupo D",t1:"🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra",t2:"🇸🇳 Senegal",data:"2026-06-14 15:00",emp:true},
+  {id:"G18",fase:"grupos",grupo:"Grupo D",t1:"🇳🇱 Holanda",t2:"🇹🇳 Tunísia",data:"2026-06-15 18:00",emp:true},
+  {id:"G19",fase:"grupos",grupo:"Grupo D",t1:"🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra",t2:"🇳🇱 Holanda",data:"2026-06-20 21:00",emp:true},
+  {id:"G20",fase:"grupos",grupo:"Grupo D",t1:"🇸🇳 Senegal",t2:"🇹🇳 Tunísia",data:"2026-06-24 18:00",emp:true},
+  {id:"G21",fase:"grupos",grupo:"🇦🇷 Grupo E — Argentina",t1:"🇦🇷 Argentina",t2:"🇲🇦 Marrocos",data:"2026-06-15 21:00",emp:true},
+  {id:"G22",fase:"grupos",grupo:"🇦🇷 Grupo E — Argentina",t1:"🇵🇱 Polônia",t2:"🇸🇦 Arábia Saudita",data:"2026-06-16 18:00",emp:true},
+  {id:"G23",fase:"grupos",grupo:"🇦🇷 Grupo E — Argentina",t1:"🇦🇷 Argentina",t2:"🇵🇱 Polônia",data:"2026-06-21 18:00",emp:true},
+  {id:"G24",fase:"grupos",grupo:"🇦🇷 Grupo E — Argentina",t1:"🇲🇦 Marrocos",t2:"🇸🇦 Arábia Saudita",data:"2026-06-25 21:00",emp:true},
+  {id:"G25",fase:"grupos",grupo:"Grupo F",t1:"🇩🇪 Alemanha",t2:"🇨🇩 R.D.Congo",data:"2026-06-16 21:00",emp:true},
+  {id:"G26",fase:"grupos",grupo:"Grupo F",t1:"🇯🇵 Japão",t2:"🇸🇾 Síria",data:"2026-06-17 15:00",emp:true},
+  {id:"G27",fase:"grupos",grupo:"Grupo F",t1:"🇩🇪 Alemanha",t2:"🇯🇵 Japão",data:"2026-06-22 21:00",emp:true},
+  {id:"G28",fase:"grupos",grupo:"Grupo F",t1:"🇨🇩 R.D.Congo",t2:"🇸🇾 Síria",data:"2026-06-26 18:00",emp:true},
+  {id:"G29",fase:"grupos",grupo:"Grupo G",t1:"🇪🇸 Espanha",t2:"🇭🇳 Honduras",data:"2026-06-17 12:00",emp:true},
+  {id:"G30",fase:"grupos",grupo:"Grupo G",t1:"🇵🇹 Portugal",t2:"🇮🇶 Iraque",data:"2026-06-18 15:00",emp:true},
+  {id:"G31",fase:"grupos",grupo:"Grupo G",t1:"🇪🇸 Espanha",t2:"🇵🇹 Portugal",data:"2026-06-23 21:00",emp:true},
+  {id:"G32",fase:"grupos",grupo:"Grupo G",t1:"🇭🇳 Honduras",t2:"🇮🇶 Iraque",data:"2026-06-27 18:00",emp:true},
+  {id:"G33",fase:"grupos",grupo:"Grupo H",t1:"🇫🇷 França",t2:"🇨🇱 Chile",data:"2026-06-18 18:00",emp:true},
+  {id:"G34",fase:"grupos",grupo:"Grupo H",t1:"🇩🇰 Dinamarca",t2:"🇰🇪 Quênia",data:"2026-06-19 15:00",emp:true},
+  {id:"G35",fase:"grupos",grupo:"Grupo H",t1:"🇫🇷 França",t2:"🇩🇰 Dinamarca",data:"2026-06-24 21:00",emp:true},
+  {id:"G36",fase:"grupos",grupo:"Grupo H",t1:"🇨🇱 Chile",t2:"🇰🇪 Quênia",data:"2026-06-28 18:00",emp:true},
+  {id:"R01",fase:"dezesseis",grupo:"16-avos de Final",t1:"1º Grp A",t2:"3º Melhor",data:"2026-07-04 18:00",emp:false},
+  {id:"R02",fase:"dezesseis",grupo:"16-avos de Final",t1:"1º Grp B",t2:"2º Grp F",data:"2026-07-04 21:00",emp:false},
+  {id:"R03",fase:"dezesseis",grupo:"16-avos de Final",t1:"1º Grp C",t2:"2º Grp E",data:"2026-07-05 18:00",emp:false},
+  {id:"R04",fase:"dezesseis",grupo:"16-avos de Final",t1:"1º Grp D",t2:"3º Melhor",data:"2026-07-05 21:00",emp:false},
+  {id:"R05",fase:"dezesseis",grupo:"16-avos de Final",t1:"1º Grp E",t2:"2º Grp D",data:"2026-07-06 18:00",emp:false},
+  {id:"R06",fase:"dezesseis",grupo:"16-avos de Final",t1:"1º Grp F",t2:"2º Grp B",data:"2026-07-06 21:00",emp:false},
+  {id:"R07",fase:"dezesseis",grupo:"16-avos de Final",t1:"1º Grp G",t2:"3º Melhor",data:"2026-07-07 18:00",emp:false},
+  {id:"R08",fase:"dezesseis",grupo:"16-avos de Final",t1:"1º Grp H",t2:"2º Grp G",data:"2026-07-07 21:00",emp:false},
+  {id:"R09",fase:"dezesseis",grupo:"16-avos de Final",t1:"2º Grp A",t2:"3º Melhor",data:"2026-07-08 18:00",emp:false},
+  {id:"R10",fase:"dezesseis",grupo:"16-avos de Final",t1:"2º Grp C",t2:"3º Melhor",data:"2026-07-08 21:00",emp:false},
+  {id:"R11",fase:"dezesseis",grupo:"16-avos de Final",t1:"2º Grp H",t2:"3º Melhor",data:"2026-07-09 18:00",emp:false},
+  {id:"R12",fase:"dezesseis",grupo:"16-avos de Final",t1:"Venc. R01",t2:"Venc. R05",data:"2026-07-09 21:00",emp:false},
+  {id:"R13",fase:"dezesseis",grupo:"16-avos de Final",t1:"Venc. R02",t2:"Venc. R06",data:"2026-07-10 18:00",emp:false},
+  {id:"R14",fase:"dezesseis",grupo:"16-avos de Final",t1:"Venc. R03",t2:"Venc. R07",data:"2026-07-10 21:00",emp:false},
+  {id:"R15",fase:"dezesseis",grupo:"16-avos de Final",t1:"Venc. R04",t2:"Venc. R08",data:"2026-07-11 18:00",emp:false},
+  {id:"R16",fase:"dezesseis",grupo:"16-avos de Final",t1:"Venc. R09",t2:"Venc. R10",data:"2026-07-11 21:00",emp:false},
+  {id:"O01",fase:"oitavas",grupo:"Oitavas de Final",t1:"Venc. 16-A",t2:"Venc. 16-B",data:"2026-07-14 18:00",emp:false},
+  {id:"O02",fase:"oitavas",grupo:"Oitavas de Final",t1:"Venc. 16-C",t2:"Venc. 16-D",data:"2026-07-14 21:00",emp:false},
+  {id:"O03",fase:"oitavas",grupo:"Oitavas de Final",t1:"Venc. 16-E",t2:"Venc. 16-F",data:"2026-07-15 18:00",emp:false},
+  {id:"O04",fase:"oitavas",grupo:"Oitavas de Final",t1:"Venc. 16-G",t2:"Venc. 16-H",data:"2026-07-15 21:00",emp:false},
+  {id:"O05",fase:"oitavas",grupo:"Oitavas de Final",t1:"Venc. 16-I",t2:"Venc. 16-J",data:"2026-07-16 18:00",emp:false},
+  {id:"O06",fase:"oitavas",grupo:"Oitavas de Final",t1:"Venc. 16-K",t2:"Venc. 16-L",data:"2026-07-16 21:00",emp:false},
+  {id:"O07",fase:"oitavas",grupo:"Oitavas de Final",t1:"Venc. 16-M",t2:"Venc. 16-N",data:"2026-07-17 18:00",emp:false},
+  {id:"O08",fase:"oitavas",grupo:"Oitavas de Final",t1:"Venc. 16-O",t2:"Venc. 16-P",data:"2026-07-17 21:00",emp:false},
+  {id:"Q01",fase:"quartas",grupo:"Quartas de Final",t1:"Venc. O01",t2:"Venc. O02",data:"2026-07-20 19:00",emp:false},
+  {id:"Q02",fase:"quartas",grupo:"Quartas de Final",t1:"Venc. O03",t2:"Venc. O04",data:"2026-07-21 19:00",emp:false},
+  {id:"Q03",fase:"quartas",grupo:"Quartas de Final",t1:"Venc. O05",t2:"Venc. O06",data:"2026-07-22 19:00",emp:false},
+  {id:"Q04",fase:"quartas",grupo:"Quartas de Final",t1:"Venc. O07",t2:"Venc. O08",data:"2026-07-23 19:00",emp:false},
+  {id:"S01",fase:"semi",grupo:"Semifinais",t1:"Venc. Q01",t2:"Venc. Q02",data:"2026-07-26 19:00",emp:false},
+  {id:"S02",fase:"semi",grupo:"Semifinais",t1:"Venc. Q03",t2:"Venc. Q04",data:"2026-07-27 19:00",emp:false},
+  {id:"FIN",fase:"final",grupo:"🏆 GRANDE FINAL",t1:"Venc. S01",t2:"Venc. S02",data:"2026-07-19 16:00",emp:false}
+];
+
+const SELECOES=[
+  {n:"Brasil",f:"🇧🇷"},{n:"Argentina",f:"🇦🇷"},{n:"França",f:"🇫🇷"},
+  {n:"Espanha",f:"🇪🇸"},{n:"Inglaterra",f:"🏴󠁧󠁢󠁥󠁮󠁧󠁿"},{n:"Portugal",f:"🇵🇹"},
+  {n:"Alemanha",f:"🇩🇪"},{n:"Holanda",f:"🇳🇱"},{n:"Uruguai",f:"🇺🇾"},
+  {n:"México",f:"🇲🇽"},{n:"EUA",f:"🇺🇸"},{n:"Bélgica",f:"🇧🇪"},
+  {n:"Japão",f:"🇯🇵"},{n:"Croácia",f:"🇭🇷"},{n:"Marrocos",f:"🇲🇦"},
+  {n:"Senegal",f:"🇸🇳"},{n:"Colômbia",f:"🇨🇴"},{n:"Equador",f:"🇪🇨"},
+  {n:"Suíça",f:"🇨🇭"},{n:"Dinamarca",f:"🇩🇰"},{n:"Polônia",f:"🇵🇱"},
+  {n:"Coreia do Sul",f:"🇰🇷"},{n:"Austrália",f:"🇦🇺"},{n:"Canadá",f:"🇨🇦"}
+];
+
+const QUIZ=[
+  {q:"🇧🇷 Quantas vezes o Brasil foi campeão da Copa do Mundo?",ops:["3","4","5","6"],c:2,exp:"O Brasil é pentacampeão: 1958, 1962, 1970, 1994 e 2002! 🏆"},
+  {q:"🌍 Onde será a Copa do Mundo de 2026?",ops:["Brasil e Argentina","EUA, México e Canadá","Alemanha e França","Catar e Emirados"],c:1,exp:"Primeira Copa disputada em 3 países simultaneamente! 🌎"},
+  {q:"⚽ Quantas seleções participam da Copa 2026?",ops:["32","40","48","64"],c:2,exp:"A Copa 2026 ampliou de 32 para 48 seleções, com 104 jogos no total!"},
+  {q:"🏆 Quem é o maior artilheiro da história das Copas?",ops:["Ronaldo Fenômeno","Miroslav Klose","Pelé","Gerd Müller"],c:1,exp:"Miroslav Klose marcou 16 gols em 4 Copas: 2002, 2006, 2010 e 2014!"},
+  {q:"🇦🇷 Quem ganhou a Copa do Mundo de 2022?",ops:["França","Brasil","Croácia","Argentina"],c:3,exp:"Argentina venceu a França nos pênaltis em dezembro de 2022 no Catar!"},
+  {q:"📅 Em que ano foi a 1ª Copa do Mundo?",ops:["1924","1928","1930","1934"],c:2,exp:"A primeira Copa foi em 1930, no Uruguai, vencida pelo próprio país anfitrião!"},
+  {q:"🥅 Em qual Copa o Brasil venceu com Pelé aos 17 anos?",ops:["1954","1958","1962","1966"],c:1,exp:"Pelé tinha 17 anos quando o Brasil conquistou o título em 1958 na Suécia!"},
+  {q:"🇩🇪 Qual foi o placar do Brasil × Alemanha na semifinal de 2014?",ops:["5×1","6×0","7×1","8×0"],c:2,exp:"A derrota por 7×1 para a Alemanha em Belo Horizonte é inesquecível!"},
+  {q:"🆕 Qual é a nova fase do mata-mata na Copa 2026?",ops:["32-avos","24-avos","16-avos","Não há nova fase"],c:2,exp:"Os 16-avos de final são novidade na Copa 2026, com 32 times disputando!"},
+  {q:"🏟️ Qual estádio sediará a final da Copa 2026?",ops:["Rose Bowl","Azteca","SoFi Stadium","MetLife Stadium"],c:3,exp:"A final será no MetLife Stadium, Nova Jersey, EUA, com 82 mil torcedores!"},
+  {q:"🇫🇷 Em qual Copa Zidane foi expulso na final?",ops:["1998","2002","2006","2010"],c:2,exp:"Zidane deu uma cabeçada em Materazzi na final de 2006. Itália venceu nos pênaltis!"},
+  {q:"🌎 Qual Copa foi realizada pela 1ª vez no Oriente Médio?",ops:["2014","2018","2022","2026"],c:2,exp:"O Catar sediou a Copa 2022, sendo o 1º país árabe a receber o torneio!"},
+  {q:"⭐ Qual seleção tem mais títulos mundiais?",ops:["Alemanha","Itália","Brasil","Argentina"],c:2,exp:"Brasil lidera com 5 títulos. Alemanha e Itália têm 4 títulos cada."},
+  {q:"🎯 Quantos grupos terá a fase de grupos da Copa 2026?",ops:["8","10","12","16"],c:2,exp:"A Copa 2026 terá 12 grupos com 4 times cada, totalizando 48 seleções!"},
+  {q:"🥇 Qual país venceu a Copa de 1950 no Brasil?",ops:["Brasil","Argentina","Uruguai","Espanha"],c:2,exp:"O Uruguai venceu o Brasil por 2×1 no Maracanã. A famosa Tragédia do Maracanã!"}
+];
+
+// ═══════════════════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════════════════
+const KEY="bolaoMestre2026v3";
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}}
+function save(d){localStorage.setItem(KEY,JSON.stringify(d))}
+
+// ═══════════════════════════════════════════════════
+// ESTADO
+// ═══════════════════════════════════════════════════
+let jogador=null;
+let faseAtual="grupos";
+let campSel=null;
+let quizIdx=0;
+let quizPts=0;
+let quizResps=[];
+let autoTimers={};
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+window.onload=()=>renderLogin();
+
+function renderLogin(){
+  document.getElementById("playersGrid").innerHTML=
+    JOGADORES.map(j=>`
+      <button class="playerBtn" onclick="entrar(${j.id})">
+        <div class="avatar" style="background:${j.cor}">${j.emoji}</div>
+        <span>${j.nome}</span>
+      </button>`).join("");
+}
+
+function entrar(id){
+  jogador=JOGADORES.find(j=>j.id===id);
+  document.getElementById("telaLogin").style.display="none";
+  document.getElementById("appMain").style.display="block";
+  document.getElementById("nomeHeader").textContent=`${jogador.emoji} ${jogador.nome}`;
+  atualizarBadge();
+  renderFaseBtns();
+  renderJogos();
+  renderCampeao();
+  renderRanking();
+  iniciarQuiz();
+  toast(`Bem-vindo, ${jogador.nome}! ⚽`,"s");
+}
+
+function logout(){
+  jogador=null;
+  document.getElementById("appMain").style.display="none";
+  document.getElementById("telaLogin").style.display="flex";
+}
+
+// ═══════════════════════════════════════════════════
+// ABAS
+// ═══════════════════════════════════════════════════
+function aba(id,btn){
+  document.querySelectorAll(".pg").forEach(p=>p.classList.remove("on"));
+  document.querySelectorAll(".aba").forEach(a=>a.classList.remove("on"));
+  document.getElementById("pg-"+id).classList.add("on");
+  btn.classList.add("on");
+  if(id==="ranking")renderRanking();
+  if(id==="campeao")renderCampeao();
+  if(id==="quiz")renderRankingQuiz();
+}
+
+// ═══════════════════════════════════════════════════
+// PALPITES
+// ═══════════════════════════════════════════════════
+function renderFaseBtns(){
+  document.getElementById("faseBtns").innerHTML=
+    Object.keys(FASES).map(k=>`
+      <button class="faseBtn ${k===faseAtual?"on":""}"
+        onclick="mudarFase('${k}',this)">${FASES[k]}
+      </button>`).join("");
+}
+
+function mudarFase(f,btn){
+  faseAtual=f;
+  document.querySelectorAll(".faseBtn").forEach(b=>b.classList.remove("on"));
+  btn.classList.add("on");
+  renderJogos();
+}
+
+function jogoAberto(ds){
+  try{
+    const d=new Date(ds.replace(" ","T")+":00");
+    return new Date()<new Date(d.getTime()-5*60*1000);
+  }catch(e){return true;}
+}
+
+function fmtData(ds){
+  try{
+    const d=new Date(ds.replace(" ","T")+":00");
+    return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})+
+           " "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  }catch(e){return ds;}
+}
+
+function flag(t){return t.split(" ")[0];}
+function nome(t){return t.split(" ").slice(1).join(" ");}
+
+function renderJogos(){
+  const container=document.getElementById("jogosLista");
+  const data=load();
+  const pals=data["pal_"+jogador.id]||{};
+  const ress=data["res"]||{};
+  const jogos=JOGOS.filter(j=>j.fase===faseAtual);
+
+  if(!jogos.length){
+    container.innerHTML=`<div style="text-align:center;padding:30px;color:#aaa">
+      <div style="font-size:2.5rem">🔜</div>
+      <p style="margin-top:8px">Jogos desta fase serão liberados em breve.</p></div>`;
+    return;
+  }
+
+  let grupoAtual="";let html="";
+  jogos.forEach(j=>{
+    if(j.grupo!==grupoAtual){
+      grupoAtual=j.grupo;
+      html+=`<div class="grupoTitle">⚽ ${j.grupo}</div>`;
+    }
+    const ab=jogoAberto(j.data);
+    const pal=pals[j.id];
+    const res=ress[j.id];
+    const temPal=pal!==undefined;
+    const va=temPal?pal.a:"";
+    const vb=temPal?pal.b:"";
+    const dis=(!ab||res)?"disabled":"";
+
+    let badge=ab
+      ?(temPal?`<span class="badge bSalvo">✅ Salvo</span>`
+              :`<span class="badge bAberto">🟢 Aberto</span>`)
+      :`<span class="badge bFechado">🔒 Fechado</span>`;
+
+    let fb="";
+    if(res&&temPal){
+      const ar=parseInt(res.a),br=parseInt(res.b);
+      const ap=parseInt(pal.a),bp=parseInt(pal.b);
+      if(ap===ar&&bp===br)
+        fb=`<div class="feedback" style="color:var(--verde)">✅ +5 pts — Placar exato!</div>`;
+      else{
+        const vR=ar>br?"A":(br>ar?"B":"E");
+        const vP=ap>bp?"A":(bp>ap?"B":"E");
+        fb=vR===vP
+          ?`<div class="feedback" style="color:#1565c0">🎯 +3 pts — Vencedor correto!</div>`
+          :`<div class="feedback" style="color:#e53935">❌ 0 pts</div>`;
+      }
+    }
+
+    const cls=!ab||res?"fechado":temPal?"salvo":"aberto";
+
+    html+=`
+    <div class="jogoCard ${cls}">
+      <div class="jogoTop">
+        <span>📅 ${fmtData(j.data)}</span>${badge}
+      </div>
+      <div class="jogoCentro">
+        <div class="timeBloco">
+          <div class="timeFlag">${flag(j.t1)}</div>
+          <div class="timeNome">${nome(j.t1)}</div>
+        </div>
+        <div class="placarBox">
+          <div class="placarRow">
+            <input type="number" min="0" max="20" id="a_${j.id}"
+              value="${va}" placeholder="0" ${dis}
+              oninput="autoSal('${j.id}')">
+            <span class="sep">×</span>
+            <input type="number" min="0" max="20" id="b_${j.id}"
+              value="${vb}" placeholder="0" ${dis}
+              oninput="autoSal('${j.id}')">
+          </div>
+          ${(!ab||res)?"":`<button class="btnSalvarJogo" onclick="salvarPal('${j.id}')">💾 Salvar</button>`}
+          ${fb}
+        </div>
+        <div class="timeBloco">
+          <div class="timeFlag">${flag(j.t2)}</div>
+          <div class="timeNome">${nome(j.t2)}</div>
+        </div>
+      </div>
+      ${res?`<div class="resReal">⚽ Resultado oficial: <strong>${nome(j.t1)} ${res.a} × ${res.b} ${nome(j.t2)}</strong></div>`:""}
+      <div class="adminBox">
+        <label>⚙️ Resultado real:</label>
+        <input type="number" min="0" max="20" id="ra_${j.id}" placeholder="0" value="${res?res.a:""}">
+        <span>×</span>
+        <input type="number" min="0" max="20" id="rb_${j.id}" placeholder="0" value="${res?res.b:""}">
+        <button class="btnAdmin" onclick="salvarRes('${j.id}')">✅ Confirmar</button>
+      </div>
+    </div>`;
+  });
+  container.innerHTML=html;
+}
+
+function autoSal(id){
+  clearTimeout(autoTimers[id]);
+  autoTimers[id]=setTimeout(()=>salvarPal(id,true),900);
+}
+
+function salvarPal(id,sil=false){
+  const j=JOGOS.find(x=>x.id===id);
+  if(!jogoAberto(j.data)){toast("Palpite fechado! ⏱️","e");return;}
+  const va=document.getElementById("a_"+id)?.value;
+  const vb=document.getElementById("b_"+id)?.value;
+  if(va===""||vb===""){if(!sil)toast("Preencha o placar! ⚠️","e");return;}
+  if(!j.emp&&parseInt(va)===parseInt(vb)){toast("Empate não permitido no mata-mata! ⚠️","e");return;}
+  const data=load();
+  if(!data["pal_"+jogador.id])data["pal_"+jogador.id]={};
+  data["pal_"+jogador.id][id]={a:parseInt(va),b:parseInt(vb)};
+  save(data);
+  if(!sil)
+
+  if(!sil)toast("Palpite salvo! ⚽","s");
+  atualizarBadge();
+  renderJogos();
+}
+
+function salvarRes(id){
+  const ra=document.getElementById("ra_"+id)?.value;
+  const rb=document.getElementById("rb_"+id)?.value;
+  if(ra===""||rb===""){toast("Informe o resultado real! ⚠️","e");return;}
+  const data=load();
+  if(!data["res"])data["res"]={};
+  data["res"][id]={a:parseInt(ra),b:parseInt(rb)};
+  save(data);
+  toast("Resultado registrado! ✅","s");
+  renderJogos();
+  renderRanking();
+}
+
+// ═══════════════════════════════════════════════════
+// PONTUAÇÃO
+// ═══════════════════════════════════════════════════
+function calcPontos(jid){
+  const data=load();
+  const pals=data["pal_"+jid]||{};
+  const ress=data["res"]||{};
+  const camp=data["camp_"+jid]||null;
+  const campReal=data["campReal"]||null;
+  let pts=0,exatos=0,venc=0;
+
+  JOGOS.forEach(j=>{
+    const pal=pals[j.id];
+    const res=ress[j.id];
+    if(!pal||!res)return;
+    const ar=parseInt(res.a),br=parseInt(res.b);
+    const ap=parseInt(pal.a),bp=parseInt(pal.b);
+    if(ap===ar&&bp===br){pts+=5;exatos++;}
+    else{
+      const vR=ar>br?"A":(br>ar?"B":"E");
+      const vP=ap>bp?"A":(bp>ap?"B":"E");
+      if(vR===vP){pts+=3;venc++;}
+    }
+  });
+
+  if(camp&&campReal&&camp===campReal)pts+=10;
+  const qp=(data["quiz_"+jid]||{pts:0}).pts;
+  return{pts:pts+qp,exatos,venc,acertouCamp:camp&&campReal&&camp===campReal};
+}
+
+function atualizarBadge(){
+  if(!jogador)return;
+  const r=calcPontos(jogador.id);
+  document.getElementById("ptsBadge").textContent=r.pts+" pts";
+}
+
+// ═══════════════════════════════════════════════════
+// RANKING
+// ═══════════════════════════════════════════════════
+function renderRanking(){
+  const data=load();
+  const lista=JOGADORES.map(j=>{
+    const r=calcPontos(j.id);
+    return{...j,...r};
+  }).sort((a,b)=>{
+    if(b.pts!==a.pts)return b.pts-a.pts;
+    if(b.exatos!==a.exatos)return b.exatos-a.exatos;
+    if(b.venc!==a.venc)return b.venc-a.venc;
+    if(b.acertouCamp!==a.acertouCamp)return b.acertouCamp?1:-1;
+    return 0;
+  });
+
+  const med=["🥇","🥈","🥉"];
+  document.getElementById("listaRanking").innerHTML=
+    lista.map((j,i)=>`
+      <div class="rkItem ${i<3?"p"+(i+1):""}">
+        <div class="rkPos">${med[i]||"#"+(i+1)}</div>
+        <div class="avatar" style="background:${j.cor};width:30px;height:30px;font-size:14px;margin-left:4px">${j.emoji}</div>
+        <div class="rkNome">${j.nome}${j.id===jogador.id?" <span style='font-size:.68rem;opacity:.7'>(você)</span>":""}</div>
+        <div class="rkDet">${j.exatos}✓ ${j.venc}🎯${j.acertouCamp?" 🏆":""}</div>
+        <div class="rkPts">${j.pts} pts</div>
+      </div>`).join("");
+
+  // Stats
+  const totalPals=JOGADORES.reduce((acc,j)=>{
+    return acc+Object.keys(data["pal_"+j.id]||{}).length;
+  },0);
+  const totalRes=Object.keys(data["res"]||{}).length;
+  document.getElementById("statsBox").innerHTML=`
+    <div class="statBox"><div class="statNum">${JOGADORES.length}</div><div class="statLabel">Participantes</div></div>
+    <div class="statBox"><div class="statNum" style="color:var(--azul)">${totalPals}</div><div class="statLabel">Palpites dados</div></div>
+    <div class="statBox"><div class="statNum" style="color:var(--amarelo)">⚽${totalRes}</div><div class="statLabel">Resultados</div></div>`;
+
+  atualizarBadge();
+}
+
+// ═══════════════════════════════════════════════════
+// CAMPEÃO
+// ═══════════════════════════════════════════════════
+function renderCampeao(){
+  const data=load();
+  campSel=data["camp_"+jogador.id]||null;
+  const campReal=data["campReal"]||null;
+
+  document.getElementById("timesGrid").innerHTML=
+    SELECOES.map(s=>`
+      <button class="timeBtn ${campSel===s.n?"sel":""}"
+        onclick="selecionarCamp('${s.n}')">
+        <span class="tf">${s.f}</span>${s.n}
+      </button>`).join("");
+
+  document.getElementById("campMeu").innerHTML=campSel
+    ?`Seu palpite: <strong>${SELECOES.find(s=>s.n===campSel)?.f||""} ${campSel}</strong> ${campReal&&campSel===campReal?"✅ +10 pts!":campReal?"❌ Errou":"⏳ Aguardando"}`
+    :"Você ainda não escolheu um campeão.";
+
+  // Resultado real do campeão (admin)
+  const adminHtml=`
+    <div style="margin-top:12px;padding:12px;background:#fff8e1;border-radius:10px;border:1px dashed var(--amarelo)">
+      <label style="font-size:.75rem;color:#aaa;font-weight:700">⚙️ Registrar Campeão Real:</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center">
+        <select id="selectCampReal" style="padding:7px;border-radius:8px;border:2px solid var(--amarelo);font-weight:700;font-size:.82rem">
+          <option value="">Selecione...</option>
+          ${SELECOES.map(s=>`<option value="${s.n}" ${campReal===s.n?"selected":""}>${s.f} ${s.n}</option>`).join("")}
+        </select>
+        <button class="btnAdmin" onclick="salvarCampReal()">✅ Confirmar</button>
+      </div>
+    </div>`;
+
+  // Todos os palpites
+  const todos=JOGADORES.map(j=>{
+    const c=data["camp_"+j.id]||null;
+    const sel=c?SELECOES.find(s=>s.n===c):null;
+    return{...j,camp:c,flag:sel?.f||"❓"};
+  });
+
+  document.getElementById("todosCampeao").innerHTML=
+    todos.map(j=>`
+      <div class="todosCampItem">
+        <div class="avatar" style="background:${j.cor};width:28px;height:28px;font-size:13px">${j.emoji}</div>
+        <div style="flex:1;font-weight:700;font-size:.85rem">${j.nome}</div>
+        <div style="font-size:.85rem">${j.camp?`${j.flag} ${j.camp}`:"<span style='color:#bbb'>Não escolheu</span>"}</div>
+        ${campReal&&j.camp===campReal?`<span style="color:var(--verde);font-weight:700;font-size:.8rem">✅ +10</span>`:""}
+      </div>`).join("")+adminHtml;
+}
+
+function selecionarCamp(nome){
+  campSel=nome;
+  document.querySelectorAll(".timeBtn").forEach(b=>b.classList.remove("sel"));
+  event.currentTarget.classList.add("sel");
+  document.getElementById("campMeu").innerHTML=
+    `Seu palpite: <strong>${SELECOES.find(s=>s.n===nome)?.f||""} ${nome}</strong> ⏳ Aguardando resultado`;
+}
+
+function salvarCampeao(){
+  if(!campSel){toast("Escolha uma seleção! ⚠️","e");return;}
+  const data=load();
+  data["camp_"+jogador.id]=campSel;
+  save(data);
+  toast(`Campeão salvo: ${campSel}! 🏆`,"s");
+  renderCampeao();
+  atualizarBadge();
+}
+
+function salvarCampReal(){
+  const v=document.getElementById("selectCampReal")?.value;
+  if(!v){toast("Selecione o campeão real! ⚠️","e");return;}
+  const data=load();
+  data["campReal"]=v;
+  save(data);
+  toast(`Campeão registrado: ${v}! 🏆`,"s");
+  renderCampeao();
+  renderRanking();
+}
+
+// ═══════════════════════════════════════════════════
+// QUIZ
+// ═══════════════════════════════════════════════════
+function iniciarQuiz(){
+  const data=load();
+  const qd=data["quiz_"+jogador.id]||{pts:0,feito:false};
+  quizIdx=0;quizPts=0;quizResps=[];
+  renderQuiz(qd.feito);
+  renderRankingQuiz();
+}
+
+function renderQuiz(feito){
+  const container=document.getElementById("quizContainer");
+  if(feito){
+    const data=load();
+    const qd=data["quiz_"+jogador.id]||{pts:0};
+    container.innerHTML=`
+      <div class="quizFim">
+        <div class="nota">${notaEmoji(qd.pts)}</div>
+        <h3>Quiz Concluído!</h3>
+        <p>Você marcou <strong>${qd.pts} pontos</strong> no quiz (${qd.acertos||0}/${QUIZ.length} acertos)</p>
+        <p style="font-size:.78rem;color:#aaa;margin-bottom:14px">Esses pontos já estão somados ao seu ranking! 🏆</p>
+        <button class="btnReiniciar" onclick="resetQuiz()">🔄 Refazer Quiz</button>
+      </div>`;
+    return;
+  }
+  mostrarPergunta();
+}
+
+function mostrarPergunta(){
+  if(quizIdx>=QUIZ.length){finalizarQuiz();return;}
+  const q=QUIZ[quizIdx];
+  const pct=Math.round((quizIdx/QUIZ.length)*100);
+  document.getElementById("quizContainer").innerHTML=`
+    <div class="quizWrap">
+      <div class="quizTop">
+        <span class="quiz-num">Pergunta ${quizIdx+1} de ${QUIZ.length}</span>
+        <span class="quizPtsBadge">⭐ ${quizPts} pts</span>
+      </div>
+      <div class="quizBar"><div class="quizBarFill" style="width:${pct}%"></div></div>
+      <div class="quizQ">${q.q}</div>
+      <div class="quizOpts">
+        ${q.ops.map((op,i)=>`
+          <button class="quizOpt" onclick="responderQuiz(${i})" id="qop${i}">
+            ${["🅐","🅑","🅒","🅓"][i]} ${op}
+          </button>`).join("")}
+      </div>
+      <div class="quizExp" id="quizExp">💡 <span>${q.exp}</span></div>
+      <button class="btnProx" id="btnProx" onclick="proximaPergunta()">
+        ${quizIdx<QUIZ.length-1?"Próxima ➡️":"Ver Resultado 🏆"}
+      </button>
+    </div>`;
+}
+
+function responderQuiz(idx){
+  const q=QUIZ[quizIdx];
+  const opts=document.querySelectorAll(".quizOpt");
+  opts.forEach(b=>b.disabled=true);
+  opts[q.c].classList.add("certa");
+  if(idx!==q.c)opts[idx].classList.add("errada");
+  else{quizPts+=2;quizResps.push(true);}
+  if(idx===q.c)quizResps.push(true);
+  else quizResps.push(false);
+
+  const exp=document.getElementById("quizExp");
+  if(exp){exp.style.display="block";}
+  const btn=document.getElementById("btnProx");
+  if(btn)btn.style.display="block";
+}
+
+function proximaPergunta(){
+  quizIdx++;
+  mostrarPergunta();
+}
+
+function finalizarQuiz(){
+  const acertos=quizResps.filter(Boolean).length;
+  const data=load();
+  data["quiz_"+jogador.id]={pts:quizPts,acertos,feito:true};
+  save(data);
+  renderQuiz(true);
+  renderRanking();
+  renderRankingQuiz();
+  toast(`Quiz finalizado! +${quizPts} pts ⭐`,"s");
+}
+
+function resetQuiz(){
+  const data=load();
+  data["quiz_"+jogador.id]={pts:0,acertos:0,feito:false};
+  save(data);
+  quizIdx=0;quizPts=0;quizResps=[];
+  mostrarPergunta();
+}
+
+function notaEmoji(pts){
+  if(pts>=28)return"🏆";
+  if(pts>=20)return"⭐";
+  if(pts>=12)return"😊";
+  return"📚";
+}
+
+function renderRankingQuiz(){
+  const data=load();
+  const lista=JOGADORES.map(j=>{
+    const qd=data["quiz_"+j.id]||{pts:0,acertos:0,feito:false};
+    return{...j,...qd};
+  }).sort((a,b)=>b.pts-a.pts);
+
+  const med=["🥇","🥈","🥉"];
+  document.getElementById("rankingQuiz").innerHTML=
+    lista.map((j,i)=>`
+      <div class="rkqItem">
+        <div style="width:28px;text-align:center;font-size:1rem">${med[i]||"#"+(i+1)}</div>
+        <div class="avatar" style="background:${j.cor};width:28px;height:28px;font-size:13px;margin:0 6px">${j.emoji}</div>
+        <div style="flex:1;font-weight:700;font-size:.85rem">${j.nome}</div>
+        <div style="font-size:.78rem;color:#888;margin-right:8px">${j.feito?j.acertos+"/"+QUIZ.length+" acertos":"Não fez"}</div>
+        <div style="font-weight:900;color:var(--verde);font-size:.9rem">${j.pts} pts</div>
+      </div>`).join("");
+}
+
+// ═══════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════
+let toastTimer=null;
+function toast(msg,tipo="i"){
+  const el=document.getElementById("toast");
+  el.textContent=msg;
+  el.className="show "+(tipo||"i");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.className="",3000);
+}
+</script>
+</body>
+</html>
